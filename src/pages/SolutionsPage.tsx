@@ -1,5 +1,6 @@
 import React from 'react';
-import { ArrowRight, Cpu, Globe, Smartphone, Database, Shield, Zap, Layers } from 'lucide-react';
+import { ArrowRight, Cpu, Globe, Smartphone, Layers } from 'lucide-react';
+import { Card3D } from '../components/motion/Card3D';
 
 interface SolutionsPageProps {
   navigate: (path: string) => void;
@@ -46,13 +47,14 @@ export const SolutionsPage: React.FC<SolutionsPageProps> = ({ navigate }) => {
   ];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-16">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 sm:py-20 space-y-16 bg-grid-pattern">
       {/* Hero */}
       <div className="max-w-3xl space-y-4">
-        <div className="text-xs font-mono text-cyan-400 uppercase tracking-wider">
-          Integrated Architectures
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-cyan-500/30 bg-cyan-950/40 text-cyan-300 text-xs font-mono tracking-wide">
+          <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
+          <span>Integrated Architectures</span>
         </div>
-        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white">
+        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-tight">
           Digital Solutions & Platforms
         </h1>
         <p className="text-base sm:text-lg text-slate-300 leading-relaxed">
@@ -60,68 +62,72 @@ export const SolutionsPage: React.FC<SolutionsPageProps> = ({ navigate }) => {
         </p>
       </div>
 
-      {/* Solutions Grid */}
+      {/* Solutions 3D Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         {solutions.map((sol) => {
           const Icon = sol.icon;
           return (
-            <div
+            <Card3D
               key={sol.id}
-              className="rounded-2xl border border-slate-800/80 bg-[#070b1e]/70 p-6 sm:p-8 flex flex-col justify-between"
+              maxTilt={6}
+              glareOpacity={0.2}
+              className="h-full"
             >
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <span className="text-xs font-mono text-slate-400">{sol.badge}</span>
-                  <div className={`p-2.5 rounded-xl border bg-slate-900/60 ${sol.accent}`}>
-                    <Icon className="w-5 h-5" />
+              <div className="h-full rounded-2xl border border-slate-800/90 bg-[#070b20]/90 p-6 sm:p-8 flex flex-col justify-between backdrop-blur-xl">
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="text-xs font-mono text-cyan-400">{sol.badge}</span>
+                    <div className={`p-2.5 rounded-xl border bg-slate-900/60 ${sol.accent}`}>
+                      <Icon className="w-5 h-5" />
+                    </div>
+                  </div>
+
+                  <h2 className="text-2xl font-bold text-white mb-3">
+                    {sol.title}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    {sol.description}
+                  </p>
+
+                  <div className="mt-6 pt-4 border-t border-slate-800/60">
+                    <div className="text-xs font-mono text-slate-400 mb-2 uppercase tracking-wide">
+                      Core Deliverables:
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {sol.deliverables.map((item, i) => (
+                        <div key={i} className="text-xs text-slate-300 flex items-center gap-1.5">
+                          <span className="text-cyan-400 font-bold">•</span>
+                          <span>{item}</span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
 
-                <h2 className="text-xl font-bold text-white mb-3">
-                  {sol.title}
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                  {sol.description}
-                </p>
-
-                <div className="mt-6 pt-4 border-t border-slate-800/60">
-                  <div className="text-xs font-mono text-slate-400 mb-2 uppercase tracking-wide">
-                    Core Deliverables:
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {sol.deliverables.map((item, i) => (
-                      <div key={i} className="text-xs text-slate-300 flex items-center gap-1.5">
-                        <span className="text-cyan-400 font-bold">•</span>
-                        <span>{item}</span>
-                      </div>
-                    ))}
-                  </div>
+                <div className="mt-8 pt-4 border-t border-slate-800/60 flex items-center justify-between">
+                  <button
+                    onClick={() => navigate('/contact')}
+                    className="text-xs font-semibold text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <span>Request Solution Architecture</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               </div>
-
-              <div className="mt-8 pt-4 border-t border-slate-800/60 flex items-center justify-between">
-                <button
-                  onClick={() => navigate('/contact')}
-                  className="text-xs font-semibold text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-1.5 cursor-pointer"
-                >
-                  <span>Request Solution Architecture</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
+            </Card3D>
           );
         })}
       </div>
 
       {/* Cross-system Architecture Banner */}
-      <div className="rounded-2xl border border-slate-800 bg-[#080d24]/60 p-8 sm:p-10 text-center max-w-4xl mx-auto space-y-4">
-        <h3 className="text-xl font-bold text-white">Need a multi-system integrated platform?</h3>
+      <div className="rounded-2xl border border-cyan-500/30 bg-[#070b20]/90 p-8 sm:p-10 text-center max-w-4xl mx-auto space-y-4 backdrop-blur-xl">
+        <h3 className="text-2xl font-bold text-white">Need a multi-system integrated platform?</h3>
         <p className="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto leading-relaxed">
           From connecting legacy SQL databases with modern React dashboards to implementing edge webhooks for automated billing, we build reliable bridges across your technology stack.
         </p>
         <button
           onClick={() => navigate('/contact')}
-          className="px-6 py-3 text-xs font-semibold text-white bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 rounded-xl shadow-md transition-all inline-flex items-center gap-2 cursor-pointer"
+          className="px-6 py-3 text-xs font-semibold text-white bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 rounded-xl shadow-md transition-all inline-flex items-center gap-2 cursor-pointer font-bold"
         >
           <span>Discuss Architectural Requirements</span>
           <ArrowRight className="w-4 h-4" />

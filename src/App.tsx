@@ -4,6 +4,8 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { EASE_PREMIUM } from './lib/animations';
 import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
 import { HomePage } from './pages/HomePage';
@@ -24,6 +26,29 @@ import { TermsPage } from './pages/TermsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { AdminLoginPage } from './pages/admin/AdminLoginPage';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
+
+const pageTransitionVariants = {
+  initial: {
+    opacity: 0,
+    y: 12,
+  },
+  animate: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.35,
+      ease: EASE_PREMIUM,
+    },
+  },
+  exit: {
+    opacity: 0,
+    y: -12,
+    transition: {
+      duration: 0.25,
+      ease: EASE_PREMIUM,
+    },
+  },
+};
 
 export default function App() {
   const [currentPath, setCurrentPath] = useState<string>(() => {
@@ -146,7 +171,23 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col bg-[#050814] text-slate-100 font-sans selection:bg-cyan-500/30 selection:text-cyan-200">
       {!isAdminRoute && <Header currentPath={currentPath} navigate={navigate} />}
-      <div className="flex-1">{renderRoute()}</div>
+
+      {/* Smooth AnimatePresence Route Transition Wrapper */}
+      <div className="flex-1 flex flex-col w-full relative">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentPath}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            variants={pageTransitionVariants}
+            className="flex-1 flex flex-col w-full"
+          >
+            {renderRoute()}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+
       {!isAdminRoute && <Footer navigate={navigate} />}
     </div>
   );
