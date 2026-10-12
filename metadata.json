@@ -1,0 +1,6 @@
+{
+  "name": "NexFix – Digital Solutions, AI & Technology",
+  "description": "Turning ideas into intelligent digital solutions: websites, AI systems, mobile applications, custom software, and technology products.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,95 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/adminUsers/$(request.auth.uid)) ||
+        (request.auth.token.email == 'rahulmahato7313@gmail.com' && request.auth.token.email_verified == true)
+      );
+    }
+
+    // Public readable catalogue: Services
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId) && (isAdmin() || existing().published == true);
+      allow list: if isAdmin() || resource.data.published == true;
+      allow create, update, delete: if isAdmin() && isValidId(serviceId);
+    }
+
+    // Public readable catalogue: Products
+    match /products/{productId} {
+      allow get: if isValidId(productId) && (isAdmin() || existing().published == true);
+      allow list: if isAdmin() || resource.data.published == true;
+      allow create, update, delete: if isAdmin() && isValidId(productId);
+    }
+
+    // Public portfolio projects
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (isAdmin() || existing().published == true);
+      allow list: if isAdmin() || resource.data.published == true;
+      allow create, update, delete: if isAdmin() && isValidId(projectId);
+    }
+
+    // FAQs
+    match /faqs/{faqId} {
+      allow get: if isValidId(faqId) && (isAdmin() || existing().published == true);
+      allow list: if isAdmin() || resource.data.published == true;
+      allow create, update, delete: if isAdmin() && isValidId(faqId);
+    }
+
+    // Site Settings
+    match /siteSettings/{settingId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin() && isValidId(settingId);
+    }
+
+    // Client Enquiries (Private Leads)
+    match /enquiries/{enquiryId} {
+      // Public can NEVER list or get private client enquiries
+      allow get: if isAdmin() && isValidId(enquiryId);
+      allow list: if isAdmin();
+      
+      // Anyone can submit a valid enquiry
+      allow create: if isValidId(enquiryId) &&
+        incoming().fullName is string && incoming().fullName.size() >= 2 && incoming().fullName.size() <= 150 &&
+        incoming().email is string && incoming().email.size() >= 5 && incoming().email.size() <= 200 &&
+        incoming().service is string && incoming().service.size() <= 100 &&
+        incoming().description is string && incoming().description.size() >= 10 && incoming().description.size() <= 3000 &&
+        incoming().status == 'new';
+        
+      allow update, delete: if isAdmin() && isValidId(enquiryId);
+    }
+
+    // Administrative Activity Logs
+    match /activityLogs/{logId} {
+      allow read, write: if isAdmin() && isValidId(logId);
+    }
+
+    // Admin Users Collection
+    match /adminUsers/{userId} {
+      allow read: if isAdmin();
+      allow write: if false; // Provisioned strictly through trusted admin setup
+    }
+  }
+}
